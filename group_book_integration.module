@@ -147,11 +147,15 @@ function group_book_integration_node_insert($entity) {
  * On book_page update remove all GroupContent nodes for the given book_node,
  * check to which groups the parent book belongs and create new GroupContent
  * nodes for each book_page<->group.
+ *
+ * @todo: suspect this does not work, not important for my use case right now but needs done.
  */
 function group_book_integration_node_update($entity) {
   if ($entity instanceof BookInterface && $entity->getType() == 'book') {
-
-    if ($entity->book['bid'] != $entity->book['original_bid']) {
+      $book = $entity->getBook();
+      $bid = $book['bid'];  // could ?? 0 but let's error out for now
+      // not even sure if original_bid is still valid :(
+    if ($book['bid'] != $book['original_bid']) {
 
       // Step 1:
       // When a book_page moves to another book, ensure that this book_page
@@ -191,7 +195,8 @@ function group_book_integration_node_update($entity) {
  */
 function group_book_integration_sync_groupcontent_records($entity) {
   // $bid is the book nid of the top-level book to which the book_page belongs.
-  $bid = $entity->book['bid'];
+  $book = $entity->getBook();
+  $bid = $book['bid'];  // could ?? 0 but let's error out for now
 
   // Find out to which groups this book belongs.
   // Load all of the GroupContent objects for the parent book node.
