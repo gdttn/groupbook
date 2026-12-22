@@ -12,6 +12,7 @@
  */
 
 use Drupal\book\BookManager;
+use Drupal\group\Entity\GroupRelationshipInterface;
 
 /**
  * Implements hook_ENTITY_insert().
@@ -49,7 +50,7 @@ function group_book_integration_entity_insert($entity) {
       // Before adding this page to the group, check if by any chance it's
       // already been added to the group.
       $group_contents = \Drupal::entityTypeManager()
-        ->getStorage('group_content')
+        ->getStorage('group_relationship')
         ->loadByProperties([
           'entity_id' => $book_page_id,
           'gid' => $gid,
@@ -61,7 +62,7 @@ function group_book_integration_entity_insert($entity) {
           ->getStorage('node')
           ->load($book_page_id);
 
-        $group->addContent($book_page, 'group_node:book');
+        $group->addRelationship($book_page, 'group_node:book');
 
         $msg = t('Book page %bpid added to Group %gid.', [
           '$bpid' => $book_page_id, 
@@ -81,7 +82,10 @@ function group_book_integration_entity_insert($entity) {
  */
 function group_book_integration_entity_delete($entity) {
   $bundle = $entity->bundle();
-  if (strpos($bundle, 'group_node-book')) {
+   if (!$entity instanceof GroupRelationshipInterface || $entity->getPluginId() !== 'group_node:book') {
+      return;
+   }
+   # if (strpos($bundle, 'group_node-book')) {
     // Retrieve the Group from which the book is being removed.
     $group = $entity->getGroup();
     $gid = $group->id();
@@ -102,7 +106,7 @@ function group_book_integration_entity_delete($entity) {
     // Step 2: Remove all pages from the group.
     foreach ($book_page_ids as $book_page_id) {
       $group_contents = \Drupal::entityTypeManager()
-        ->getStorage('group_content')
+        ->getStorage('group_relationship')
         ->loadByProperties([
           'entity_id' => $book_page_id,
           'gid' => $gid,
@@ -117,7 +121,7 @@ function group_book_integration_entity_delete($entity) {
         \Drupal::messenger()->addStatus($msg);
       }
     }
-  }
+  #}
 }
 
 /**
@@ -127,10 +131,11 @@ function group_book_integration_entity_delete($entity) {
  * belongs.
  */
 function group_book_integration_node_insert($entity) {
-  if ($entity->getType() == 'book') {
-    // @todo: check why this errors out when creating a book.
-    // group_book_integration_sync_groupcontent_records($entity);
-  }
+   #if ($entity->getType() == 'book') {
+   if (!$entity instanceof GroupRelationshipInterface || $entity->getPluginId() !== 'group_node:book') {
+      return;
+   }
+   group_book_integration_sync_groupcontent_records($entity);
 }
 
 /**
@@ -152,7 +157,7 @@ function group_book_integration_node_update($entity) {
       // no longer belongs to any group.
       // Load all the GroupContent objects for this book_page and delete them.
       $group_contents = \Drupal::entityTypeManager()
-        ->getStorage('group_content')
+        ->getStorage('group_relationship')
         ->loadByProperties([
           'entity_id' => $entity->id(),
         ]);
@@ -193,7 +198,7 @@ function group_book_integration_sync_groupcontent_records($entity) {
   // i.e. if the provided entity belongs to 3 groups, the $group_contents array
   // contains 3 GroupContent objects)
   $group_contents = \Drupal::entityTypeManager()
-    ->getStorage('group_content')
+    ->getStorage('group_relationship')
     ->loadByProperties([
       'entity_id' => $bid,
     ]);
@@ -210,7 +215,7 @@ function group_book_integration_sync_groupcontent_records($entity) {
   // exists as well for each group. If none exists, create one.
   foreach ($gids as $gid) {
     $group_contents = \Drupal::entityTypeManager()
-      ->getStorage('group_content')
+      ->getStorage('group_relationship')
       ->loadByProperties([
         'entity_id' => $entity->id(),
         'gid' => $gid,
@@ -221,7 +226,7 @@ function group_book_integration_sync_groupcontent_records($entity) {
       $group = \Drupal::entityTypeManager()
         ->getStorage('group')
         ->load($gid);
-      $group->addContent($entity, 'group_node:book');
+      $group->addRelationship($entity, 'group_node:book');
 
       $msg = t('Book page %bpid added to Group %gid.', [
         '$bpid' => $entity->id(),
