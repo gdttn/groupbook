@@ -1,17 +1,15 @@
 # CONTENTS OF THIS FILE
    
  * Introduction
- * Requirements
- * Recommended modules
+ * Module Requirements
  * Installation
  * Configuration
  * Troubleshooting
- * FAQ
  * Maintainers
 
 
 ## Introduction
-Integrates the contrib Group module with the core (Drupal <= 10.4) or contrib 1.x (Drupal >= 10.4) Book module.
+Integrates the contrib Group module with the 3.4.0 (Drupal >= 11) Book module.
 
 One book can belong to many groups. Without this integration module one would 
 need to manually add each book page to each group, and (re)move each book 
@@ -21,18 +19,15 @@ With this module, once a book belongs to a group:
 
 * each (new) child page will automatically belong to the same group
 * when a book is removed from a group, each child page will be removed as well
-* when a book moves to another group, its child pages will move as well
+* (TODO) when a book moves to another group, its child pages will move as well
 
-
-## Requirements
-* Book module (core)
-* Group module (contrib)
-* Group Node module (contrib, part of Group) 
-
+## Module Requirements
+* Book 3.4.0
+* Group (contrib)
+* Group Node (contrib, part of Group) 
 
 ## Installation
 Enable module.
- 
 
 ## Configuration
 There is nothing to configure
@@ -41,12 +36,8 @@ There is nothing to configure
 An admin interface is available at {path} to enable display and/or 
 logging of debug information.
 
-
-## FAQ
-Q: Has this been tested against the Contrib Book module?
-A: Yes! But only the 1.x branch, which is designed to be compatible.  Watch this space for updates.
-
-
 ## Maintainers
 Original creator:
  * Joeri Poesen (jpoesen) - https://drupal.org/u/jpoesen
+Drupal 11 / 3.x support:
+ * https://drupal.org/u/gdttn https://github.com/gdttn
