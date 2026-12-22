@@ -12,6 +12,7 @@
  */
 
 use Drupal\book\BookManager;
+use Drupal\book\BookInterface;
 use Drupal\group\Entity\GroupRelationshipInterface;
 
 /**
@@ -132,7 +133,7 @@ function group_book_integration_entity_delete($entity) {
  */
 function group_book_integration_node_insert($entity) {
    #if ($entity->getType() == 'book') {
-   if (!$entity instanceof GroupRelationshipInterface || $entity->getPluginId() !== 'group_node:book') {
+   if ($entity instanceof GroupRelationshipInterface && $entity->getPluginId() !== 'group_node:book') {
       return;
    }
    group_book_integration_sync_groupcontent_records($entity);
@@ -148,7 +149,7 @@ function group_book_integration_node_insert($entity) {
  * nodes for each book_page<->group.
  */
 function group_book_integration_node_update($entity) {
-  if ($entity->getType() == 'book') {
+  if ($entity instanceof BookInterface && $entity->getType() == 'book') {
 
     if ($entity->book['bid'] != $entity->book['original_bid']) {
 
