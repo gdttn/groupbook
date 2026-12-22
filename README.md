@@ -44,9 +44,14 @@ logging of debug information.
 
 ## FAQ
 Q: Has this been tested against the Contrib Book module?
-A: Yes! But only the 1.x branch, which is designed to be compatible.  Watch this space for updates.
+A: Yes, but! 
+   - This branch works with the 1.x branch, which is designed to be compatible.
+   - There is a group-3x branch under development which is designed to work with 3.4.
+   - I haven't touched 4.x at all (yet).
 
 
 ## Maintainers
 Original creator:
  * Joeri Poesen (jpoesen) - https://drupal.org/u/jpoesen
+3.x port:
+ * https://drupal.org/u/gdttn https://github.com/gdttn
